@@ -2,17 +2,16 @@ import {inject, Injectable} from '@angular/core';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
 import {animal} from './type';
 import {firstValueFrom} from 'rxjs';
-import { HttpStatusCode } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root'
 })
 export class Service {
-  private readonly api = "http://localhost:3000/";
+  private readonly api = "http://localhost:3000";
   http=inject(HttpClient);
 
   async searchById(id:number):Promise<animal>{
-    const url = this.api+'animais/'+id;
+    const url = this.api+'/animais/'+id;
     try{
       const response = await firstValueFrom(this.http.get<any>(url));
       const animal={
@@ -42,11 +41,6 @@ export class Service {
       }));
       return animals;
     }catch(err){
-      if (err instanceof HttpErrorResponse) {
-        console.error('Erro HTTP:', err.status, err.statusText, err.error);
-      } else {
-        console.error('Erro desconhecido:', err);
-      }
       return [];
     }
   }
@@ -54,18 +48,32 @@ export class Service {
   async deleteById(id:number){
     const url = this.api+'/animais/delete/'+id;
     try{
-      const response = await this.http.get(url);
+      const response = await firstValueFrom(this.http.delete(url));
       console.log(response);
     }catch(err){
       console.log(err);
     }
   }
 
-  async UpdateUser(id:number){
+  async UpdateUser(animal: any){
     const url = this.api+'/animais/put';
     try{
-      const response = await this.http.get(url);
+      this.http.put(url, animal).subscribe({
+        next: () => console.log('Animal atualizado com sucesso.'),
+        error: (err) => console.error('Erro ao atualizar animal:', err)
+      });
     }catch(err){
+      console.log(err);
+    }
+  }
+
+  async registerUser(user:any){
+    const url = this.api+'/animais';
+    try{
+      const response = this.http.post(url, user).subscribe({
+        next: () => console.log('Animal inserido com sucesso'),
+        error: (err) => console.error('Erro ao inserir animal:', err)
+    })}catch(err){
       console.log(err);
     }
   }
